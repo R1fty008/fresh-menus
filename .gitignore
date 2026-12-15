@@ -1,0 +1,6 @@
+reference/
+test/
+work/
+__pycache__/
+*.pyc
+builds/
