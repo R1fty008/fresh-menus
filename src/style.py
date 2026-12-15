@@ -48,3 +48,6 @@ NEVER_TOGETHER = {"menus/mainmenu": [
 # Ok and Yes share the first place, and the game shows only one of them (GameWindowManager.cpp).
 for _name in ("menus/messagebox", "menus/quitmessagebox"):
     NEVER_TOGETHER[_name] = [["ButtonOk"], ["ButtonYes"]]
+# The score screen shows either the chat or the advice (ScoreScreen.cpp).
+NEVER_TOGETHER["menus/scorescreen"] = [["ListboxWarschoolAdvice"], ["ListboxChatWindowScoreScreen",
+                                       "TextEntryChat", "ButtonEmote"]]

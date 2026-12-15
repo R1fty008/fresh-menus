@@ -70,3 +70,31 @@ SCENES["network_game"] = (["menus/langameoptionsmenu"], {**SLOTS, "ListboxChatWi
 SCENES["network_map"] = (["menus/langameoptionsmenu", "menus/lanmapselectmenu"], {
     **SLOTS, "ListboxMap": {**MAPS, "rows": [r[1] for r in MAPS["rows"]]},
     "RadioButtonSystemMaps": {"checked": True}}, True)
+SCENES["network_lobby"] = (["menus/lanlobbymenu"], {
+    "TextEntryPlayerName": {"text": "Commander"}, "ListboxPlayers": {"rows": ["Commander", "Marshal"]},
+    "ListboxGames": {"rows": ["Marshal's game"], "selected": 0}, "ListboxChatWindowLanLobby": TALK,
+    "StaticTextGameInfo": {"text": "Tournament Desert (2)"}}, True)
+SCENES["network_direct"] = (["menus/networkdirectconnect"], {
+    "EditPlayerName": {"text": "Commander"}, "StaticLocalIP": {"text": "192.168.1.20"}}, True)
+SCORE = {"StaticTextPlayer%d" % n: {"text": t, "colour": c} for n, (t, c) in enumerate([
+    ("Commander", (233, 226, 43, 255)), ("Medium Army", (233, 60, 50, 255)), ("Hard Army", (90, 150, 240, 255)),
+    ("Easy Army", (100, 220, 90, 255))])}
+for p in range(8):
+    SCORE["StaticTextObserver%d" % p] = {"hide": True}
+    for c in ("UnitsBuilt", "UnitsLost", "UnitsDestroyed", "BuildingsBuilt", "BuildingsLost", "BuildingsDestroyed",
+              "Resources"):
+        SCORE["StaticText%s%d" % (c, p)] = {"text": str((p + 3) * len(c) * 7)} if p < 4 else {"hide": True}
+    if p > 3:
+        SCORE["StaticTextPlayer%d" % p] = {"hide": True}
+ADVICE = {"ListboxChatWindowScoreScreen": {"hide": True}, "TextEntryChat": {"hide": True},
+          "ButtonEmote": {"hide": True}, "ButtonBuddy": {"hide": True},
+          "ListboxWarschoolAdvice": {"rows": ["", "Try building more supply centres early in the battle."]}}
+SCENES["score"] = (["menus/scorescreen"], {**SCORE, **ADVICE}, True)
+SCENES["score_network"] = (["menus/scorescreen"], {
+    **SCORE, "ListboxWarschoolAdvice": {"hide": True}, "StaticTextWarSchool": {"hide": True},
+    "ListboxChatWindowScoreScreen": TALK}, True)
+SCENES["score_challenge"] = (["menus/scorescreen"], {
+    "ParentScoreScreen": {"image": "GeneralsChallengeWinLoss"}, "MainBackdrop": {"hide": True},
+    "GadgetParent": {"hide": True}, "BigPortrait": {"show": True, "image": "SAFactionLogo144_US"},
+    "ChallengeWinLossText": {"show": True, "text": "General Townes has been defeated"},
+    "GeneralRemarks": {"show": True, "text": "You have not heard the last of me, General."}}, True)

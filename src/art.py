@@ -131,6 +131,31 @@ def left_page(size):
     return im
 
 
+def whole_page(boxes=()):
+    """A whole screen drawn as a field map's margin, at the size of the grid."""
+    w, h = s.GRID
+    im = Image.new("RGBA", s.GRID, (14, 16, 11, 255))
+    d = ImageDraw.Draw(im)
+    for x in range(40, w - 39, 40):
+        d.line((x, 20, x, h - 21), fill=(21, 23, 16, 255))
+    for y in range(40, h - 19, 40):
+        d.line((20, y, w - 21, y), fill=(21, 23, 16, 255))
+    d.rectangle((20, 20, w - 21, h - 21), outline=s.LINE)
+    for n, x in enumerate(range(20, w - 20, 10)):
+        long = 8 if n % 4 == 2 else 4
+        c = s.LINE if n % 4 == 2 else s.FAINT
+        d.line((x, 20 - long, x, 19), fill=c)
+        d.line((x, h - 20, x, h - 20 + long), fill=c)
+    for n, y in enumerate(range(20, h - 20, 10)):
+        long = 8 if n % 4 == 2 else 4
+        c = s.LINE if n % 4 == 2 else s.FAINT
+        d.line((20 - long, y, 19, y), fill=c)
+        d.line((w - 20, y, w - 20 + long, y), fill=c)
+    for l, t, r, b, fill in boxes:
+        d.rectangle((l, t, r, b), fill=fill, outline=s.LINE)
+    return im
+
+
 def art_sheet():
     a = Sheet(SHEET, (1024, 1024))
     for size, high in (("Tall", s.TALL * 2), ("Short", s.SHORT * 2)):
@@ -181,7 +206,7 @@ def art_sheet():
         im = Image.new("RGBA", (8, 8), (0, 0, 0, 0))
         ImageDraw.Draw(im).rectangle((0, top, 7, 7), fill=c)
         a.add("FreshStep" + n, im)
-    for n, c in (("Bar", s.AMBER), ("Clear", s.NONE)):
+    for n, c in (("Bar", s.AMBER), ("Clear", s.NONE), ("Shade", s.SHADE)):
         a.add("Fresh" + n, Image.new("RGBA", (8, 16), c))
     return a
 
@@ -191,6 +216,10 @@ def make(write):
     page = Sheet(PAGE, (1024, 2048))
     page.add("FreshLeftPage", left_page((800, 1440)))
     sheets.append(page)
+    # The game asks for this picture by name after a Generals Challenge battle.
+    whole = Sheet("FreshMenusWhole", (2048, 1024))
+    whole.add("GeneralsChallengeWinLoss", whole_page([(478, 138, 801, 461, s.WELL), (240, 478, 1040, 582, s.WELL)]))
+    sheets.append(whole)
     write("data/ini/mappedimages/handcreated/zzfreshmenus.ini", "".join(x.ini() for x in sheets))
     for x in sheets:
         write("art/textures/%s.tga" % x.name, x.tga())
