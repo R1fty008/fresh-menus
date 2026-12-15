@@ -20,8 +20,8 @@ def edit(changes):
 
     def entry(m):
         s = m[0]
-        name = re.search(r"WinName\s*=\s*(\S+)", s)[1].lower()
-        if name in gone:
+        name = re.search(r"WinName\s*=\s*(\S+)", s)
+        if name and name[1].lower() in gone:
             return ""
         for old, new in styles.items():
             s = re.sub(r"(Style\s*=\s*)%s\b" % old, r"\g<1>" + new, s)

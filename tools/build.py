@@ -21,8 +21,10 @@ from paths import BUILDS, MOD, MODS, ORIGINAL, PROJECT, SOURCE, TEST, WORK
 
 sys.path.insert(0, SOURCE)
 NAME = "FreshMenus.big"
-LOOSE = os.path.join(WORK, "build")
-PACKED = os.path.join(TEST, "build")
+# FRESH_OUT gives a build its own folder, so that a long test is not disturbed by newer builds.
+OUT = os.environ.get("FRESH_OUT", "build")
+LOOSE = os.path.join(WORK, OUT)
+PACKED = os.path.join(TEST, OUT)
 PASSED = os.path.join(WORK, "passed.json")
 BIG_MODS = ("shockwave", "rise of the reds", "rotr", "contra")
 
@@ -35,7 +37,7 @@ def write(inner, data):
         f.write(data if isinstance(data, bytes) else data.encode("latin-1"))
 
 
-def build():
+def build(only=None):
     """Run the style file and every screen, then pack the result."""
     shutil.rmtree(LOOSE, ignore_errors=True)
     os.makedirs(LOOSE)
@@ -44,7 +46,7 @@ def build():
     if os.path.exists(style):
         importlib.import_module("art").make(write)
     for n in sorted(os.listdir(os.path.join(SOURCE, "screens"))):
-        if n.endswith(".py"):
+        if n.endswith(".py") and (not only or n[:-3] in only):
             mod = importlib.import_module("screens." + n[:-3])
             for name, make in mod.SCREENS.items():
                 layout = wnd.load(os.path.join(ORIGINAL, "window", *name.split("/")) + ".wnd")
@@ -86,7 +88,7 @@ def tested(path):
         print("check.py: FAIL", *faults, sep="\n  ")
         return False
     print("check.py: PASS")
-    ok, why = start_test.run(PACKED, "start")
+    ok, why = start_test.run(PACKED, "start" if OUT == "build" else "start-" + OUT)
     print("start test:", {True: "PASS", False: "FAIL", None: "SKIPPED"}[ok], *why)
     if not ok:
         return False
@@ -122,10 +124,11 @@ def install_with(name, path, files):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--keep")
+    ap.add_argument("--only", help="build just these files of src/screens, for hunting a fault: a,b,c")
     ap.add_argument("--install", action="store_true")
     ap.add_argument("--install-with", metavar="MOD")
     a = ap.parse_args()
-    path, files = build()
+    path, files = build(a.only and a.only.split(","))
     print("Built %s: %d files, %d KB" % (os.path.relpath(path, PROJECT), len(files),
                                          os.path.getsize(path) // 1024))
     if a.keep or a.install or a.install_with:

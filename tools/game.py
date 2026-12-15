@@ -13,7 +13,7 @@ from ctypes import wintypes as w
 
 from PIL import ImageGrab
 
-from paths import GAME, USER_DATA, WORK
+from paths import GAME, TEST, USER_DATA, WORK
 
 u = ctypes.windll.user32
 u.SetProcessDPIAware()
@@ -33,11 +33,12 @@ def running():
 
 def wait_until_free(minutes=30):
     end = time.time() + minutes * 60
+    if running():
+        print("The game is already open. Waiting for it to be closed.", flush=True)
     while running():
         if time.time() > end:
             raise Busy("The game was already open for %d minutes." % minutes)
-        print("The game is already open. Waiting for it to be closed.", flush=True)
-        time.sleep(20)
+        time.sleep(2)
 
 
 def windows_of(pid):
@@ -68,6 +69,11 @@ def crash_files():
 
 class Game:
     def __init__(self, mod=None, size=None, extra=()):
+        if mod:         # a copy, so that a new build can be made during the test
+            copy = os.path.join(TEST, "run-%d" % os.getpid())
+            shutil.rmtree(copy, ignore_errors=True)
+            mod = shutil.copytree(mod, copy)
+        self.mod = mod
         wait_until_free()
         self.keep = os.path.join(WORK, "settings")
         os.makedirs(self.keep, exist_ok=True)
@@ -163,6 +169,8 @@ class Game:
                 shutil.copy2(os.path.join(self.keep, n), p)
             elif os.path.exists(p):
                 os.remove(p)
+        if self.mod:
+            shutil.rmtree(self.mod, ignore_errors=True)
 
     def __enter__(self):
         return self

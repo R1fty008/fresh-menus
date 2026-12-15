@@ -152,6 +152,8 @@ class Painter:
         if s.get("hide") or (w.hidden and not s.get("show")):
             return
         box = self.rect(w)
+        if s.get("at"):         # the game moves this control to another one's place
+            box = self.rect(next(c for c in w.parent.children if c.name == s["at"]))
         kind = w.type
         if wnd.unquote(w.get("DRAWCALLBACK", "")) not in ("W3DNoDraw", "W3DShellMenuSchemeDraw"):
             getattr(self, "draw_" + kind.lower(), self.draw_user)(w, box)

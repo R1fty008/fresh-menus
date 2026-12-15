@@ -58,8 +58,8 @@ WALK = [
     ("main3", [("LanLobbyMenu", "ButtonBack")]),
     ("loadmenu", [("MainMenu", "ButtonLoadReplay")]),
     ("saveload", [("MainMenu", "ButtonLoadGame")]),
-    ("replay", [("SaveLoad", "ButtonBack"), ("MainMenu", "ButtonReplay")]),
-    ("main4", [("ReplayMenu", "ButtonBack"), ("MainMenu", "ButtonLoadReplayBack")]),
+    ("replay", [("SaveLoad", "ButtonBack"), ("MainMenu", "ButtonLoadReplay"), ("MainMenu", "ButtonReplay")]),
+    ("main4", [("ReplayMenu", "ButtonBack")]),
     ("options", [("MainMenu", "ButtonOptions")]),
     ("main5", [("OptionsMenu", "ButtonBack")]),
     ("exit", [("MainMenu", "ButtonExit")]),
@@ -68,9 +68,9 @@ WALK = [
 
 def tour(out, mod=None, size=(2560, 1440), stops=None, pause=3.5):
     folder = os.path.join(PROJECT, "work", "shots", out)
-    at = Layouts(mod, size)
     seen = []
     with game.Game(mod and os.path.abspath(mod), size) as g:
+        at = Layouts(g.mod, size)
         g.wait(35)
         for n in range(12):
             g.move(size[0] * .5 + n * 9, size[1] * .8)
@@ -81,7 +81,7 @@ def tour(out, mod=None, size=(2560, 1440), stops=None, pause=3.5):
                 if control.startswith("ComboBox"):
                     x += 0
                 g.click(x, y, pause)
-            g.move(size[0] * .62, size[1] * .97)
+            g.move(size[0] * .995, size[1] * .995)
             game.time.sleep(0.5)
             if g.problems():
                 break
