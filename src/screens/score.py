@@ -25,11 +25,11 @@ def score(layout):
     for n in range(0, 8, 2):
         m.add_panel("MainBackdrop", "FreshStripe%d" % n, (LEFT, top + n * ROW, RIGHT - LEFT, ROW),
                     (26, 28, 20, 238), s.NONE, first=False)
-    m.text("StaticTextPlayerName", (LEFT + 38, Y + 62, NAME - 40, 28), "FreshHeading", s.AMBER, 0)
+    m.text("StaticTextPlayerName", (LEFT + 38, Y + 62, NAME - 40, 28), "FreshHeading", s.HEAD, 0)
     for n in range(7):
         x = LEFT + NAME + n * COL
         m.place("Cameo" + CAMEO[n], x + (COL - 60) // 2, Y + 8, 60, 48)
-        m.text("StaticText" + HEAD[n], (x, Y + 60, COL, 34), "FreshSmall", s.AMBER, 1)
+        m.text("StaticText" + HEAD[n], (x, Y + 60, COL, 34), "FreshSmall", s.HEAD, 1)
     m.place("GadgetParent", LEFT, top, RIGHT - LEFT, 8 * ROW)
     for p in range(8):
         y = top + p * ROW
@@ -44,7 +44,7 @@ def score(layout):
     m.list("ListboxChatWindowScoreScreen", (LEFT, y, RIGHT - LEFT, end - y - 34))
     m.entry("TextEntryChat", (LEFT, end - 26, RIGHT - LEFT - 44, 26))
     m.send("ButtonEmote", RIGHT - 36, end - 27)
-    m.text("StaticTextWarSchool", (LEFT + 8, y + 4, RIGHT - LEFT - 16, 28), "FreshHeading", s.AMBER, 1)
+    m.text("StaticTextWarSchool", (LEFT + 8, y + 4, RIGHT - LEFT - 16, 28), "FreshHeading", s.HEAD, 1)
     m.list("ListboxWarschoolAdvice", (LEFT, y, RIGHT - LEFT, end - y))
     for n, b in enumerate(["ButtonSaveReplay", "ButtonBuddy", "ButtonContinue", "ButtonOk"]):
         m.button(b, (RIGHT - (4 - n) * 208 + s.GAP, foot, 200, s.TALL), "Main" if n == 3 else "Plain")

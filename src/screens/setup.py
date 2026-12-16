@@ -17,7 +17,7 @@ def players(m, parent, host):
                ("StaticTextFaction", "ComboBoxPlayerTemplate", 300), ("StaticTextTeam", "ComboBoxTeam", 80)]
     x = LEFT + (34 if host else 14)
     for title, box, wide in columns:
-        m.text(title, (x - 6, TOP + 2, wide, s.BAR - 2), "FreshHeading", s.AMBER, 0)
+        m.text(title, (x - 6, TOP + 2, wide, s.BAR - 2), "FreshHeading", s.HEAD, 0)
         for n in range(8):
             y = TOP + s.BAR + 10 + n * 32
             if box == "ComboBoxPlayer" and n == 0 and not host:
@@ -32,7 +32,7 @@ def players(m, parent, host):
 
     x, wide = LEFT + WIDE + s.PAD, RIGHT - LEFT - WIDE - s.PAD
     m.add_panel(parent, "FreshMap", (x, TOP, wide, s.BAR + MAP + 88))
-    m.text("StaticTextMapPreview", (x + 8, TOP + 2, wide - 16, s.BAR - 2), "FreshHeading", s.AMBER, 0)
+    m.text("StaticTextMapPreview", (x + 8, TOP + 2, wide - 16, s.BAR - 2), "FreshHeading", s.HEAD, 0)
     m.place("MapWindow", x + (wide - MAP) // 2, TOP + s.BAR + 10, MAP, MAP)
     m.spots("MapWindow")
     m.text("TextEntryMapDisplay", (x + 8, TOP + s.BAR + MAP + 14, wide - 16, s.ROW), centre=1)
@@ -79,7 +79,7 @@ def skirmish(layout):
     step = (high - 8) / 4
     for n, t in enumerate(("BestStreak", "Streak", "Wins", "Losses")):
         m.text("StaticText" + t, (LEFT + 9, y + 4 + n * step, 200, step), centre=0)
-        m.text("StaticText%sValue" % t, (LEFT + 220, y + 4 + n * step, 64, step), "FreshButton", s.AMBER, 1)
+        m.text("StaticText%sValue" % t, (LEFT + 220, y + 4 + n * step, 64, step), "FreshButton", s.TEXT, 1)
     x = LEFT + 300 + s.PAD
     m.panel(honours, (x, y, RIGHT - x, high))
     m.list("ListboxInfo", (x + 4, y + 2, RIGHT - x - 8, high - 4), fill=s.NONE, line=s.NONE)
@@ -109,7 +109,6 @@ def maps(layout):
     m.panel(parent, fill=(17, 19, 13, 255))
     back = m.panel("WinGadgetBorder", (X, Y, W, H), (17, 19, 13, 255))
     m.add_panel(back, "FreshWindowBar", (X + 1, Y + 1, W - 2, 46), (30, 32, 22, 255), s.NONE)
-    m.add_panel(back, "FreshWindowMark", (X + s.PAD, Y + 12, 4, 24), s.AMBER, s.AMBER, first=False)
     m.text(m.words("GUI:SelectAMapLowerCase"), (X + s.PAD + 6, Y + 4, 500, 40), "FreshTitle", centre=0)
     end = Y + H - s.PAD - s.TALL
     m.radio("RadioButtonSystemMaps", (LEFT, TOP, 240, s.SHORT))

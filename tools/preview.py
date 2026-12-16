@@ -162,6 +162,8 @@ class Painter:
             self.draw(c)
 
     def draw_user(self, w, box):
+        if "SEE_THRU" in w.status:
+            return
         key, _, _ = self.look(w)
         d = self.slots(w, key + "DRAWDATA")
         if "IMAGE" in w.status:
@@ -320,7 +322,7 @@ class Painter:
         self.entry(w, left, d, s.get("colour", colour), drop, s.get("text", ""))
         b = self.slots(w, "COMBOBOXDROPDOWNBUTTON%sDRAWDATA" % key)[0]
         button = (box[2] - SCROLL_W, box[1], box[2], box[3])
-        self.image(b[0], button) if b[0] else self.box(button, b)
+        self.image(b[0], button) if b[0] and "IMAGE" in w.status else self.box(button, b)
         if s.get("open"):
             self.later.append(w)
 

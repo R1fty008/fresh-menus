@@ -78,6 +78,16 @@ def check_layout(name, new, old, art, faults):
                         say("%s uses picture %s, which does not exist" % (n, i))
                     elif not art.texture_exists(art.images[i.lower()]["texture"]):
                         say("picture %s has no texture file" % i)
+        # In picture mode the game draws a typing box from four pictures and stops if
+        # one is missing; without picture mode a drop-down list has no arrow.
+        parts = {"COMBOBOX": "COMBOBOXEDITBOX%sDRAWDATA", "ENTRYFIELD": "%sDRAWDATA"}.get(w.type)
+        if parts and "IMAGE" in w.status:
+            for state in ("ENABLED", "DISABLED", "HILITE"):
+                d = wnd.parse_draw(w.get(parts % state))
+                if not all(x[0] for x in d[:4]):
+                    say("%s misses a picture of its typing box (%s)" % (n, state))
+        elif w.type == "COMBOBOX":
+            say("%s is a drop-down list without its arrow" % n)
         m = re.search(r'NAME:\s*"([^"]+)"', w.get("FONT", ""))
         o = olds.get(w.full_name)
         if m and m[1].lower() not in FONTS and not (o and m[1] in o.get("FONT", "")):

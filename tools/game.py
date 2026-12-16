@@ -18,7 +18,7 @@ from paths import GAME, TEST, USER_DATA, WORK
 u = ctypes.windll.user32
 u.SetProcessDPIAware()
 EXE = "generalszh.exe"
-KEEP = ["Options.ini", "Skirmish.ini", "Network.ini"]
+KEEP = ["*.ini", "Replays/*", "Save/*"]     # put back exactly as they were after every run
 
 
 class Busy(Exception):
@@ -67,6 +67,11 @@ def crash_files():
     return {f: os.path.getmtime(f) for f in files}
 
 
+def settings():
+    return [os.path.relpath(p, USER_DATA) for k in KEEP for p in glob.glob(os.path.join(USER_DATA, k))
+            if os.path.isfile(p)]
+
+
 class Game:
     def __init__(self, mod=None, size=None, extra=()):
         if mod:         # a copy, so that a new build can be made during the test
@@ -78,11 +83,11 @@ class Game:
         self.keep = os.path.join(WORK, "settings")
         os.makedirs(self.keep, exist_ok=True)
         self.had = []
-        for n in KEEP:
-            p = os.path.join(USER_DATA, n)
-            if os.path.exists(p):
-                shutil.copy2(p, os.path.join(self.keep, n))
-                self.had.append(n)
+        for n in settings():
+            p = os.path.join(self.keep, n)
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            shutil.copy2(os.path.join(USER_DATA, n), p)
+            self.had.append(n)
         self.crashes = crash_files()
         cmd = [os.path.join(GAME, EXE), "-win", "-nologo", *extra]
         if mod:
@@ -163,12 +168,11 @@ class Game:
             self.proc.terminate()
             self.proc.wait(30)
         time.sleep(1)
-        for n in KEEP:
-            p = os.path.join(USER_DATA, n)
-            if n in self.had:
-                shutil.copy2(os.path.join(self.keep, n), p)
-            elif os.path.exists(p):
-                os.remove(p)
+        for n in self.had:
+            shutil.copy2(os.path.join(self.keep, n), os.path.join(USER_DATA, n))
+        for n in settings():
+            if n not in self.had:       # made by this run
+                os.remove(os.path.join(USER_DATA, n))
         if self.mod:
             shutil.rmtree(self.mod, ignore_errors=True)
 

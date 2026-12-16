@@ -31,7 +31,8 @@ class Layouts:
         key = "window\\menus\\%s.wnd" % screen.lower()
         if key in self.files:
             return wnd.parse(bigfile.read(*self.files[key]).decode("latin-1"))
-        return wnd.load(os.path.join(ORIGINAL, *key.split("\\")))
+        p = os.path.join(ORIGINAL, *key.split("\\"))
+        return wnd.load(p if os.path.exists(p) else os.path.join(ORIGINAL, "window", screen.lower() + ".wnd"))
 
     def middle(self, screen, control):
         w = self.load(screen).find(control)

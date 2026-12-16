@@ -22,7 +22,7 @@ def lobby(layout):
     for n, (title, box) in enumerate(lists):
         x = LEFT + n * (wide + gap)
         m.add_panel("GadgetParent", "FreshList%d" % n, (x, top, wide, high))
-        m.text(m.words(title), (x + 6, top + 1, wide - 12, s.BAR - 2), "FreshHeading", s.AMBER, 0)
+        m.text(m.words(title), (x + 6, top + 1, wide - 12, s.BAR - 2), "FreshHeading", s.HEAD, 0)
         rect = (x + 1, top + s.BAR, wide - 2, high - s.BAR - 1)
         if box.startswith("List"):
             m.list(box, rect, line=s.NONE)
@@ -46,8 +46,7 @@ def direct(layout):
     m.panel(inner, (x, y, w, h))
     m.add_panel(inner, "FreshWindowBar", (x + 1, y + 1, w - 2, 46), (30, 32, 22, 255), s.NONE)
     m.drop("Line")
-    m.text("StaticWindowLabel", (x + s.PAD + 6, y + 4, w - 64, 40), "FreshTitle", centre=0)
-    m.add_panel(inner, "FreshWindowMark", (x + s.PAD, y + 12, 4, 24), s.AMBER, s.AMBER, first=False)
+    m.text("StaticWindowLabel", (x + s.PAD - 3, y + 4, w - 64, 40), "FreshTitle", centre=0)
     left = x + s.PAD
     for n, (title, box) in enumerate([("StaticPlayerNameDescription", "EditPlayerName"),
                                       ("StaticLocalIPDescription", "StaticLocalIP"),

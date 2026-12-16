@@ -4,6 +4,7 @@ Pictures are drawn at twice the grid, which is one to one at 2560 x 1440.
 """
 import io
 
+import numpy as np
 from PIL import Image, ImageDraw
 
 import style as s
@@ -113,15 +114,35 @@ def arrow(size, way, colour, back=(27, 29, 20, 255), line=s.LINE, reach=None):
     return im.resize(size, Image.LANCZOS)
 
 
+def contours(im, seed, line=(36, 39, 27, 255), strong=(50, 53, 37, 255), step=2 / 2.2):
+    """Draws the height lines of an invented piece of land. Every fifth is stronger."""
+    w, h = im.size
+    pick = np.random.default_rng(seed)
+    y, x = np.mgrid[0:h, 0:w].astype("f4") / 1440
+    land = np.zeros((h, w), "f4")
+    for n in range(26):
+        cx, cy = pick.uniform(-.2, w / 1440 + .2), pick.uniform(-.2, 1.2)
+        wide, deep, turn = pick.uniform(.12, .5), pick.uniform(.1, .3), pick.uniform(0, np.pi)
+        u = (x - cx) * np.cos(turn) + (y - cy) * np.sin(turn)
+        v = (y - cy) * np.cos(turn) - (x - cx) * np.sin(turn)
+        land += pick.choice([-.7, 1, 1]) * pick.uniform(3, 9) * np.exp(-(u / wide) ** 2 - (v / deep) ** 2)
+    land /= step
+    gy, gx = np.gradient(land)
+    slope = np.hypot(gx, gy) + 1e-5
+    out = np.asarray(im).astype("f4")
+    for every, colour, thick in ((1, line, 1.6), (5, strong, 2.2)):
+        away = np.abs(land / every - np.round(land / every)) * every / slope
+        part = np.clip(thick / 2 + .5 - away, 0, 1)[..., None] * (slope > 2e-4)[..., None]
+        out = out * (1 - part) + np.array(colour, "f4") * part
+    out[..., 3] = np.asarray(im)[..., 3]
+    return Image.fromarray(out.round().astype("u1"), "RGBA")
+
+
 def left_page(size):
     """The strip behind the main menu: a field map's edge, with its scale marks."""
     w, h = size
-    im = Image.new("RGBA", size, (14, 16, 11, 232))
+    im = contours(Image.new("RGBA", size, (14, 16, 11, 232)), 7, (27, 29, 20, 255), (35, 38, 27, 255))
     d = ImageDraw.Draw(im)
-    for y in range(0, h, 72):
-        d.line((0, y, w - 40, y), fill=(22, 24, 17, 236), width=1)
-    for x in range(8, w - 40, 72):
-        d.line((x, 0, x, h), fill=(22, 24, 17, 236), width=1)
     d.rectangle((w - 40, 0, w, h), fill=(10, 11, 8, 240))
     d.line((w - 41, 0, w - 41, h), fill=s.FAINT, width=2)
     for n, y in enumerate(range(0, h, 18)):
@@ -131,29 +152,27 @@ def left_page(size):
     return im
 
 
-def whole_page(boxes=()):
-    """A whole screen drawn as a field map's margin, at the size of the grid."""
-    w, h = s.GRID
-    im = Image.new("RGBA", s.GRID, (14, 16, 11, 255))
+def map_sheet(seed, boxes=()):
+    """A whole screen drawn as a map sheet: height lines inside a margin with
+    scale marks. `boxes` are in grid units."""
+    w, h = s.GRID[0] * 2, s.GRID[1] * 2
+    im = contours(Image.new("RGBA", (w, h), (14, 16, 11, 255)), seed)
     d = ImageDraw.Draw(im)
-    for x in range(40, w - 39, 40):
-        d.line((x, 20, x, h - 21), fill=(21, 23, 16, 255))
-    for y in range(40, h - 19, 40):
-        d.line((20, y, w - 21, y), fill=(21, 23, 16, 255))
-    d.rectangle((20, 20, w - 21, h - 21), outline=s.LINE)
-    for n, x in enumerate(range(20, w - 20, 10)):
-        long = 8 if n % 4 == 2 else 4
-        c = s.LINE if n % 4 == 2 else s.FAINT
-        d.line((x, 20 - long, x, 19), fill=c)
-        d.line((x, h - 20, x, h - 20 + long), fill=c)
-    for n, y in enumerate(range(20, h - 20, 10)):
-        long = 8 if n % 4 == 2 else 4
-        c = s.LINE if n % 4 == 2 else s.FAINT
-        d.line((20 - long, y, 19, y), fill=c)
-        d.line((w - 20, y, w - 20 + long, y), fill=c)
-    for l, t, r, b, fill in boxes:
-        d.rectangle((l, t, r, b), fill=fill, outline=s.LINE)
-    return im
+    m = 40
+    for box in ((0, 0, w, m), (0, h - m, w, h), (0, 0, m, h), (w - m, 0, w, h)):
+        d.rectangle(box, fill=s.BACK)
+    for n, x in enumerate(range(m, w - m + 1, 20)):
+        long, c = (16, s.LINE) if n % 4 == 0 else (8, s.FAINT)
+        d.line((x, m - long, x, m), fill=c, width=2)
+        d.line((x, h - m, x, h - m + long), fill=c, width=2)
+    for n, y in enumerate(range(m, h - m + 1, 20)):
+        long, c = (16, s.LINE) if n % 4 == 0 else (8, s.FAINT)
+        d.line((m - long, y, m, y), fill=c, width=2)
+        d.line((w - m, y, w - m + long, y), fill=c, width=2)
+    d.rectangle((m, m, w - m, h - m), outline=s.LINE, width=2)
+    for l, t, r, b in boxes:
+        d.rectangle((l * 2, t * 2, r * 2, b * 2), fill=s.WELL[:3] + (255,), outline=s.LINE, width=2)
+    return im.resize((1820, 1024), Image.LANCZOS)
 
 
 def art_sheet():
@@ -184,6 +203,12 @@ def art_sheet():
         for y in (7, 10, 13):
             d.line((6, y, 14, y), fill=c)
         a.add("FreshThumb" + n, thumb)
+        # The typing part of a drop-down list. Without these four the game would stop.
+        well = {"": s.WELL, "Hover": s.WELL, "Off": (15, 16, 12, 225)}[n]
+        field = Image.new("RGBA", (40, 48), well)
+        ImageDraw.Draw(field).rectangle((0, 0, 39, 47), outline=l)
+        for part, x, w in (("L", 0, 4), ("M", 4, 32), ("R", 36, 4), ("S", 10, 4)):
+            a.add("FreshField%s%s" % (n, part), field.crop((x, 0, x + w, 48)))
     # The button that sends a chat line: a return arrow.
     for state in ("Normal", "Hover", "Pressed"):
         im = button("Plain", state, 56)
@@ -216,10 +241,14 @@ def make(write):
     page = Sheet(PAGE, (1024, 2048))
     page.add("FreshLeftPage", left_page((800, 1440)))
     sheets.append(page)
-    # The game asks for this picture by name after a Generals Challenge battle.
-    whole = Sheet("FreshMenusWhole", (2048, 1024))
-    whole.add("GeneralsChallengeWinLoss", whole_page([(478, 138, 801, 461, s.WELL), (240, 478, 1040, 582, s.WELL)]))
-    sheets.append(whole)
+    for sheet, name, seed, boxes in (
+            ("FreshMenusSheet", "FreshSheet", 3, ()),
+            # The game asks for this one by name after a Generals Challenge battle.
+            ("FreshMenusWhole", "GeneralsChallengeWinLoss", 3, [(478, 138, 801, 461), (240, 478, 1040, 582)])):
+        whole = Sheet(sheet, (2048, 1024))
+        whole.im.paste(map_sheet(seed, boxes), (0, 0))
+        whole.list.append((name, (0, 0, 1820, 1024)))
+        sheets.append(whole)
     write("data/ini/mappedimages/handcreated/zzfreshmenus.ini", "".join(x.ini() for x in sheets))
     for x in sheets:
         write("art/textures/%s.tga" % x.name, x.tga())

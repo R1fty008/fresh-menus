@@ -11,6 +11,7 @@ LINE = (86, 88, 66, 255)        # thin lines
 FAINT = (54, 56, 42, 255)       # lines that should stay in the background
 TEXT = (232, 226, 210, 255)
 DIM = (168, 163, 144, 255)      # small labels
+HEAD = (201, 193, 158, 255)     # names of panels: khaki, so that amber only means "chosen" or "main"
 OFF = (112, 110, 96, 255)       # switched off
 AMBER = (232, 163, 61, 255)
 RED = (205, 74, 54, 255)

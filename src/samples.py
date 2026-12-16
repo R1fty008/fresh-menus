@@ -98,3 +98,50 @@ SCENES["score_challenge"] = (["menus/scorescreen"], {
     "GadgetParent": {"hide": True}, "BigPortrait": {"show": True, "image": "SAFactionLogo144_US"},
     "ChallengeWinLossText": {"show": True, "text": "General Townes has been defeated"},
     "GeneralRemarks": {"show": True, "text": "You have not heard the last of me, General."}}, True)
+
+SAVES = {"rows": ["Mission 3 before the bridge", "Skirmish, Tournament Desert", "China mission 5"], "selected": 1}
+SCENES["save_load"] = (["menus/saveload"], {"ListboxGames": SAVES}, True)
+SCENES["save_load_in_game"] = (["menus/popupsaveload"], {"ListboxGames": SAVES}, True)
+SCENES["save_load_delete"] = (["menus/saveload"], {"ListboxGames": SAVES, "DeleteConfirmParent": {"show": True}}, True)
+SCENES["save_load_name"] = (["menus/popupsaveload"], {"ListboxGames": SAVES, "SaveDescParent": {"show": True},
+                                                      "EntryDesc": {"text": "Before the bridge"}}, True)
+SCENES["replay"] = (["menus/replaymenu"], {"ListboxReplayFiles": {"rows": ["Last Replay", "Night battle"],
+                                                                  "selected": 0}}, True)
+SCENES["replay_save"] = (["menus/popupreplay"], {"ListboxGames": {"rows": ["Night battle"]},
+    "TextEntryReplayName": {"text": "Desert win"}, "PopupReplaySaved": {"hide": True}}, True)
+SCENES["quit_menu"] = (["menus/quitmenu"], {"ButtonOptions": {"state": "hover"}}, True)
+SCENES["quit_menu_network"] = (["menus/quitnosave"], {}, True)
+SCENES["credits"] = (["menus/creditsmenu"], {}, False)
+MEDALS = ["AirGeneral", "ToxinGeneral", "NukeGeneral", "SuperWGeneral", "TankGeneral", "LaserGeneral",
+          "StealthGeneral", "InfantryGeneral", "DemoGeneral"]
+CHOOSE = {"GeneralPosition%d" % n: {"image": m + ("_blue" if n == 0 else "_slvr")} for n, m in enumerate(MEDALS)}
+CHOOSE.update({"GeneralPosition%d" % n: {"hide": True} for n in (9, 10, 11)})
+SCENES["challenge"] = (["menus/challengemenu"], {**CHOOSE, "BioPortrait": {"image": "PAAirGen_S"},
+    "BioNameEntry": {"text": "General Granger"}, "BioDOBEntry": {"text": "4 Star General"},
+    "BioBirthplaceEntry": {"text": "US Air Force"}, "BioStrategyEntry": {"text": "Air Power"}}, False)
+VERSUS = {}
+for way, who, face in (("Left", "General Granger", "PAAirGen"), ("Right", "Dr. Thrax", "PUThraxGen")):
+    VERSUS["Portrait" + way] = {"show": True, "image": face}
+    VERSUS["BigNameEntry" + way] = {"show": True, "text": who}
+    for f, t in (("Name", who), ("Birthplace", "4 Star General"), ("Strategy", "Air Power")):
+        VERSUS["Bio%s%s" % (f, way)] = {"show": True}
+        VERSUS["Bio%sEntry%s" % (f, way)] = {"show": True, "text": t}
+SCENES["challenge_loading"] = (["menus/challengeloadscreen"], VERSUS, False)
+SCENES["loading_menu"] = (["menus/shellgameloadscreen"], {"StaticTextLegal": {"show": True}}, False)
+LOAD = {"LocalGeneralName": {"text": "General Granger"}, "LocalGeneralPortrait": {"image": "PAAirGen"},
+        "LocalGeneralFeatures": {"text": "Special units: King Raptor, stealth Comanche. Cheaper aircraft. "
+                                         "No tanks."}}
+for p in range(8):
+    if p < 3:
+        c = [(233, 226, 43, 255), (233, 60, 50, 255), (90, 150, 240, 255)][p]
+        LOAD["StaticTextPlayer%d" % p] = {"text": ["Commander", "Medium Army", "Hard Army"][p], "colour": c}
+        LOAD["StaticTextSide%d" % p] = {"text": ARMIES[p * 2 + 2], "colour": c}
+        LOAD["StaticTextTeam%d" % p] = {"text": "1", "colour": c}
+    else:
+        LOAD.update({k % p: {"hide": True} for k in ("StaticTextPlayer%d", "StaticTextSide%d", "StaticTextTeam%d",
+                                                     "ProgressLoad%d")})
+SCENES["loading_battle"] = (["menus/multiplayerloadscreen"], LOAD, False)
+SCENES["loading_mission"] = (["menus/singleplayerloadscreen"], {
+    "ParentSinglePlayerLoadScreen": {"image": "MissionLoad_USA"},
+    "StaticTextLine0": {"text": "Destroy the bridge"}, "StaticTextLine1": {"text": "Protect the convoy"}}, False)
+SCENES["loading_map"] = (["menus/maptransferscreen"], {}, False)

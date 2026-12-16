@@ -165,15 +165,13 @@ class Screen:
 
     def combo(self, name, rect=None, rows=None, style="FreshText"):
         c = self.place(name, *rect) if rect else self[name]
-        c.flag("IMAGE", False)
+        c.flag("IMAGE", True)       # or the game leaves out the arrow
         c.flag("ONE_LINE", False)
-        off = (15, 16, 12, 225)
-        self.draw(c, self.rows(s.WELL, s.LINE), self.rows(off, s.FAINT), self.rows(s.WELL, s.AMBER))
+        self.draw(c, flat(s.NONE))
         self.letters(c, style, hover=(255, 236, 200, 255))
-        for state, n, f, l in (("ENABLED", "", s.WELL, s.LINE), ("DISABLED", "Off", off, s.FAINT),
-                               ("HILITE", "Hover", s.WELL, s.AMBER)):
+        for state, n in (("ENABLED", ""), ("DISABLED", "Off"), ("HILITE", "Hover")):
             c.set("COMBOBOXDROPDOWNBUTTON%sDRAWDATA" % state, slots("FreshDrop" + n, "FreshDropHover"))
-            c.set("COMBOBOXEDITBOX%sDRAWDATA" % state, flat(f, l))
+            c.set("COMBOBOXEDITBOX%sDRAWDATA" % state, slots(*("FreshField" + n + p for p in "LRMS")))
             c.set("COMBOBOXLISTBOX%sDRAWDATA" % state, self.rows((14, 15, 11, 255), s.AMBER))
         self.scroll(c, "COMBOBOX")
         if rows:
@@ -198,7 +196,7 @@ class Screen:
         if heading is not None:
             strip = c.name or "Section"
             self.add_panel(c, "Fresh%sBar" % strip, (x + 1, y + 1, w - 2, s.BAR - 2), STRIP, s.NONE)
-            self.text(heading, (x + 6, y + 1, w - 12, s.BAR - 2), "FreshHeading", s.AMBER, 0)
+            self.text(heading, (x + 6, y + 1, w - 12, s.BAR - 2), "FreshHeading", s.HEAD, 0)
             self[heading].flag("WRAP_CENTERED", False)
         return c
 
@@ -206,9 +204,8 @@ class Screen:
         """The frame of a whole screen, with the screen's name on top."""
         x, y, w, h = rect
         c = self.panel(name, rect)
-        self.add_panel(c, "FreshWindowMark", (x + s.PAD, y + 12, 4, 24), s.AMBER, s.AMBER, first=False)
         self.add_panel(c, "FreshWindowBar", (x + 1, y + 1, w - 2, 46), STRIP, s.NONE)
-        self.text(heading, (x + s.PAD + 6, y + 4, w - 64, 40), style, centre=0)
+        self.text(heading, (x + s.PAD - 3, y + 4, w - 64, 40), style, centre=0)
         return c
 
     def drop(self, *names):
@@ -257,11 +254,42 @@ class Screen:
         c = self.new(parent, name, _spare("USER"), first)
         return self.panel(c, rect, fill, line)
 
+    def picture(self, parent, name, image, rect, first=False):
+        c = self.new(parent, name, _spare("USER"), first)
+        self.place(c, *rect)
+        c.flag("IMAGE", True)
+        self.draw(c, slots(image))
+        return c
+
+    def sheet(self, name):
+        """The map sheet that fills the screen where no battle is shown."""
+        c = self.place(name, 0, 0, *s.GRID)
+        c.flag("IMAGE", True)
+        self.draw(c, slots("FreshSheet"))
+        return c
+
+    def progress(self, name, rect=None):
+        c = self.place(name, *rect) if rect else self[name]
+        c.flag("IMAGE", False)      # plain colours stay sharp at every size
+        self.draw(c, slots((None, s.WELL, s.LINE), CLEAR, CLEAR, CLEAR, (None, s.AMBER, s.NONE)))
+        return c
+
+    def question(self, parent, words, yes, no, kind="Main", entry=None):
+        """A small window that asks something before going on."""
+        w, h = 440, 200
+        x, y = (s.GRID[0] - w) // 2, (s.GRID[1] - h) // 2
+        self.panel(parent, (x, y, w, h), (17, 19, 13, 255), s.RED if kind == "Red" else s.LINE)
+        self.text(words, (x + s.PAD, y + s.PAD, w - 2 * s.PAD, 64 if entry else 108), "FreshText", centre=1)
+        if entry:
+            self.entry(entry, (x + s.PAD, y + 92, w - 2 * s.PAD, s.ROW + 2))
+        foot = y + h - s.PAD - s.TALL
+        self.button(no, (x + w - s.PAD - 2 * 160 - s.GAP, foot, 160, s.TALL))
+        self.button(yes, (x + w - s.PAD - 160, foot, 160, s.TALL), kind)
+
     def title(self, parent, name, label, x, y, w, style="FreshTitle"):
-        """The name of a screen, with the amber mark in front of it."""
+        """The name of a screen."""
         h = 40 if style == "FreshTitle" else s.BAR
-        self.add_panel(parent, name + "Mark", (x, y + h * .2, 4, h * .6), s.AMBER, s.AMBER, first=False)
-        return self.add_text(parent, name, label, (x + 6, y, w, h), style)
+        return self.add_text(parent, name, label, (x - 3, y, w, h), style)
 
 
 def clone(w):

@@ -9,10 +9,10 @@ from paths import WORK
 GOOD, BAD = os.path.join(WORK, "build"), os.path.join(WORK, "broken")
 
 
-def attempt(change, expect):
+def attempt(change, expect, screen="mainmenu"):
     shutil.rmtree(BAD, ignore_errors=True)
     shutil.copytree(GOOD, BAD)
-    p = os.path.join(BAD, "window", "menus", "mainmenu.wnd")
+    p = os.path.join(BAD, "window", "menus", screen + ".wnd")
     layout = wnd.load(p)
     change(layout)
     wnd.save(layout, p)
@@ -48,6 +48,16 @@ def template(a):
     a.find("ButtonExit").set("HEADERTEMPLATE", '"NoSuchStyle"')
 
 
+def arrow(a):
+    a.find("ComboBoxDetail").flag("IMAGE", False)
+
+
+def typing(a):
+    w = a.find("ComboBoxDetail")
+    d = wnd.parse_draw(w.get("COMBOBOXEDITBOXENABLEDDRAWDATA"))
+    w.set("COMBOBOXEDITBOXENABLEDDRAWDATA", wnd.format_draw([(None, *d[0][1:])] + d[1:]))
+
+
 def off(a):
     w = a.find("ButtonExit")
     w.set_rect((1200, 600, 1300, 640), w.creation)
@@ -71,6 +81,7 @@ def transition(_):
 if __name__ == "__main__":
     tests = [(rename, "missing or renamed"), (callback, "SYSTEMCALLBACK"), (layout_callback, "LAYOUTUPDATE"),
              (picture, "does not exist"), (font, "No Such Font"), (template, "text style"),
+             (arrow, "without its arrow", "optionsmenu"), (typing, "typing box", "optionsmenu"),
              (off, "off the screen"), (over, "overlap"), (text, "uses text"), (transition, "ButtonNone does not")]
     good = check.check(GOOD) == []
     print("good build passes:", good)

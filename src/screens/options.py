@@ -79,7 +79,7 @@ def advanced(m):
     """Covers the sections of the options window while it is open."""
     y0 = Y + 48
     win = m.panel("WinAdvancedDisplayOptions", (X + 1, y0, W - 2, H - 49), (17, 19, 13, 255), s.NONE)
-    m.text(m.words("GUI:AdvanceDisplayOptions"), (IN, y0 + 8, 500, 30), "FreshHeading", s.AMBER, 0)
+    m.text(m.words("GUI:AdvanceDisplayOptions"), (IN, y0 + 8, 500, 30), "FreshHeading", s.HEAD, 0)
     boxes = [c for c in win.children if c.type == "USER" and not c.name and c.children][0]
     y = y0 + 44
     m.section(boxes, (IN, y, FULL, 206), m.words("GUI:AdvancedOptionsToggleOnOff"))
