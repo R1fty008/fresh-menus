@@ -58,6 +58,12 @@ def typing(a):
     w.set("COMBOBOXEDITBOXENABLEDDRAWDATA", wnd.format_draw([(None, *d[0][1:])] + d[1:]))
 
 
+def wrapped(a):
+    w = a.find("StaticTextFirewallPortOverride")
+    l, t, r, b = w.rect
+    w.set_rect((l, t, l + 120, b), w.creation)
+
+
 def off(a):
     w = a.find("ButtonExit")
     w.set_rect((1200, 600, 1300, 640), w.creation)
@@ -82,6 +88,7 @@ if __name__ == "__main__":
     tests = [(rename, "missing or renamed"), (callback, "SYSTEMCALLBACK"), (layout_callback, "LAYOUTUPDATE"),
              (picture, "does not exist"), (font, "No Such Font"), (template, "text style"),
              (arrow, "without its arrow", "optionsmenu"), (typing, "typing box", "optionsmenu"),
+             (wrapped, "words on StaticTextFirewall", "optionsmenu"),
              (off, "off the screen"), (over, "overlap"), (text, "uses text"), (transition, "ButtonNone does not")]
     good = check.check(GOOD) == []
     print("good build passes:", good)

@@ -34,8 +34,8 @@ def options(layout):
             ("DetailLabel", "ComboBoxDetail", "SFXVolumeLabel", "SliderSFXVolume"),
             ("GammaLabel", "SliderGamma", "VoiceVolumeLabel", "SliderVoiceVolume")]):
         y = top + s.BAR + 12 + n * 34
-        row(a, b, IN + s.PAD - 7, y, inner + 7, 150)
-        row(c, d, right + s.PAD - 7, y, inner + 7, 150)
+        row(a, b, IN + s.PAD - 7, y, inner + 7, 176)
+        row(c, d, right + s.PAD - 7, y, inner + 7, 176)
     # These two are switched off in the original and stay hidden here.
     m.combo("ComboBoxAntiAliasing", (IN + 160, top + 124, 200, s.ROW))
     m.text(m.words("GUI:AntiAliasing"), (IN + 10, top + 124, 150, s.ROW))
@@ -45,16 +45,16 @@ def options(layout):
     m.tick("CheckAlternateMouse", (IN + s.PAD, y + 38, HALF - 24, 24))
     m.tick("Retaliation", (IN + s.PAD, y + 70, HALF - 24, 24))
     m.tick("CheckDoubleClickAttackMove", (right + s.PAD, y + 38, HALF - 24, 24))
-    row("ScrollSpeedLabel", "SliderScrollSpeed", right + s.PAD - 7, y + 71, inner + 7, 150)
+    row("ScrollSpeedLabel", "SliderScrollSpeed", right + s.PAD - 7, y + 71, inner + 7, 176)
 
     y += 106 + s.PAD
     m.section("NetworkParent", (IN, y, FULL, 106), m.words("GUI:NetworkOptions"))
-    row("StaticTextOnlineIpAddresses", "ComboBoxOnlineIP", IN + s.PAD - 7, y + 38, inner + 7, 150)
-    row("StaticTextFirewallPortOverride", "TextEntryFirewallPortOverride", IN + s.PAD - 7, y + 70, inner + 7, 150)
-    row("StaticTextHTTPProxy", "TextEntryHTTPProxy", IN + s.PAD - 7, y + 70, inner + 7, 150)
+    row("StaticTextOnlineIpAddresses", "ComboBoxOnlineIP", IN + s.PAD - 7, y + 38, inner + 7, 176)
+    row("StaticTextFirewallPortOverride", "TextEntryFirewallPortOverride", IN + s.PAD - 7, y + 70, inner + 7, 176)
+    row("StaticTextHTTPProxy", "TextEntryHTTPProxy", IN + s.PAD - 7, y + 70, inner + 7, 176)
     # This build of the game always hides these three (OptionsMenu.cpp, ENABLE_GUI_HACKS).
     m.hide("StaticTextHTTPProxy", "TextEntryHTTPProxy", "CheckSendDelay")
-    row("StaticTextLANIpAddresses", "ComboBoxIP", right + s.PAD - 7, y + 38, inner + 7, 150)
+    row("StaticTextLANIpAddresses", "ComboBoxIP", right + s.PAD - 7, y + 38, inner + 7, 176)
     m.tick("CheckSendDelay", (right + s.PAD, y + 70, 200, 24))
     m.button("ButtonFirewallRefresh", (right + HALF - s.PAD - 176, y + 68, 176, s.SHORT))
 

@@ -15,12 +15,16 @@ CELL = ["UnitsBuilt", "UnitsLost", "UnitsDestroyed", "BuildingsBuilt", "Building
 
 def score(layout):
     m = Screen(layout)
-    # Covers the old blue picture that the game puts behind. Stays a picture: the game swaps it after a Generals Challenge battle.
+    # Stays a picture: the game swaps it after a Generals Challenge battle.
     m.draw(m["ParentScoreScreen"], slots("FreshSheet"))
     m.panel("MainBackdrop", (X, Y, W, H))
     m.drop("Line")
     m.drop([c for c in m["MainBackdrop"].children if c.type == "USER" and not c.name][0])
     m.add_panel("MainBackdrop", "FreshScoreBar", (X + 1, Y + 1, W - 2, 96), (30, 32, 22, 255), s.NONE)
+    # The game puts an old blue picture behind this page. The map sheet covers it, and
+    # goes away together with the table after a Challenge battle.
+    m.add_panel("MainBackdrop", "FreshScorePanel", (X, Y, W, H))
+    m.picture("MainBackdrop", "FreshSheet", "FreshSheet", (0, 0, *s.GRID), first=True)
     top = Y + 102
     for n in range(0, 8, 2):
         m.add_panel("MainBackdrop", "FreshStripe%d" % n, (LEFT, top + n * ROW, RIGHT - LEFT, ROW),

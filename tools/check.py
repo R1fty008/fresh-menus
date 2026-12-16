@@ -119,12 +119,14 @@ def check_layout(name, new, old, art, faults):
 
 
 def check_text(art, faults, layouts):
-    """Fixed button words must fit on their button."""
+    """Fixed words must fit on their button, or on the one line they have."""
     for name, layout in layouts.items():
         for w in layout.walk():
             s = wnd.unquote(w.get("TEXT", '""'))
-            if not s or s.lower() not in art.text or w.type != "PUSHBUTTON" or not shown(w):
+            if not s or s.lower() not in art.text or w.type not in ("PUSHBUTTON", "STATICTEXT") or not shown(w):
                 continue
+            if w.type == "STATICTEXT" and (w.rect[3] - w.rect[1]) * 720 / w.creation[1] > 40:
+                continue        # room for a second line
             for size in SIZES:
                 b = box(w, size)
                 font, squeeze = art.window_font(w, size[0])
