@@ -278,7 +278,7 @@ class Screen:
         """A small window that asks something before going on."""
         w, h = 440, 200
         x, y = (s.GRID[0] - w) // 2, (s.GRID[1] - h) // 2
-        self.panel(parent, (x, y, w, h), (17, 19, 13, 255), s.RED if kind == "Red" else s.LINE)
+        self.panel(parent, (x, y, w, h), s.SOLID, s.RED if kind == "Red" else s.LINE)
         self.text(words, (x + s.PAD, y + s.PAD, w - 2 * s.PAD, 64 if entry else 108), "FreshText", centre=1)
         if entry:
             self.entry(entry, (x + s.PAD, y + 92, w - 2 * s.PAD, s.ROW + 2))

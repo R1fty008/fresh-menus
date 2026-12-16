@@ -63,9 +63,7 @@ def mission(layout):
         m.text("StaticTextLine%d" % n, (x + s.GAP, y + 4 + n * 33, r - x - 2 * s.GAP, 32), "FreshMenu", centre=0)
     for n in range(4):
         m.text("StaticTextCameoText%d" % n, style="FreshText", centre=1)
-    bar(m)
-    for c in (m["ParentLoadingBar"], m["ProgressLoad"]):
-        m.place(c, 200, 676, 880, 14)
+    bar(m, 200, 676, 880)
 
 
 def transfer(layout):

@@ -6,6 +6,7 @@ NONE = (0, 0, 0, 0)
 BACK = (10, 11, 8, 255)         # behind a whole screen
 SHADE = (6, 7, 5, 150)          # darkens the battle behind a window
 PANEL = (17, 19, 13, 238)       # panels
+SOLID = (17, 19, 13, 255)       # windows that lie on top of other windows
 WELL = (9, 10, 7, 235)          # lists and boxes to type in, set into a panel
 LINE = (86, 88, 66, 255)        # thin lines
 FAINT = (54, 56, 42, 255)       # lines that should stay in the background

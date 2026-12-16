@@ -15,8 +15,8 @@ CELL = ["UnitsBuilt", "UnitsLost", "UnitsDestroyed", "BuildingsBuilt", "Building
 
 def score(layout):
     m = Screen(layout)
-    # Stays a picture: the game swaps it after a Generals Challenge battle.
-    m.draw(m["ParentScoreScreen"], slots("FreshShade"))
+    # Covers the old blue picture that the game puts behind. Stays a picture: the game swaps it after a Generals Challenge battle.
+    m.draw(m["ParentScoreScreen"], slots("FreshSheet"))
     m.panel("MainBackdrop", (X, Y, W, H))
     m.drop("Line")
     m.drop([c for c in m["MainBackdrop"].children if c.type == "USER" and not c.name][0])

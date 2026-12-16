@@ -56,34 +56,27 @@ def choose(layout):
 
 
 def versus(layout):
-    """Two portraits and a film play here, so the parts keep their proportions."""
+    """A film runs behind this page and draws its own frames for the portraits,
+    so every part keeps its old place and the page keeps its old proportions."""
     m = Screen(layout)
-    m.place("ParentChallengeLoadScreen", 0, 0, *s.GRID)
+    page = m.place("ParentChallengeLoadScreen", 160, 0, 960, 720)
     m.drop("Border")
-    side, top, size = 200, 128, 400
-    left, right = 640 - 24 - size, 640 + 24
-    for x, way in ((left, "Left"), (right, "Right")):
-        m.place("Portrait" + way, x, top, size, size)
-        m.place("PortraitMovie" + way, x - (36 if way == "Left" else 0), top, size + 36, size)
-        m.text("BigNameEntry" + way, (x, top - 60, size, 48), "FreshTitle", centre=1)
-        for n, f in enumerate(("Name", "Birthplace", "Strategy")):
-            y = top + size + 14 + n * 24
-            m.text("Bio%s%s" % (f, way), (x, y, 90, 24), colour=s.DIM, centre=0)
-            m.text("Bio%sEntry%s" % (f, way), (x + 90, y, size - 90, 24), centre=0)
-    m.place("ReticleContainer", 340, 28, 600, 600)
-    mid = top + size // 2
-    for n, d in (("ReticleCrosshairs", 600), ("CircleAlphaOuter", 400), ("CircleAlphaInner", 272),
-                 ("VersusBackdrop", 184), ("OverlayVs", 120)):
-        m.place(n, 640 - d // 2, mid - d // 2, d, d)
-    bar(m)
+    for n, x in enumerate((0, 1120)):
+        m.add_panel(page, "FreshSide%d" % n, (x, 0, 160, 720), (0, 0, 0, 255), s.NONE)
+    for way in ("Left", "Right"):
+        m.text("BigNameEntry" + way, style="FreshTitle", centre=1)
+        for f in ("Name", "Birthplace", "Strategy"):
+            m.text("Bio%s%s" % (f, way), colour=s.DIM, centre=0)
+            m.text("Bio%sEntry%s" % (f, way), centre=0)
+    bar(m, 200, 676, 880)
 
 
-def bar(m):
-    m.place("ParentLoadingBar", 40, 668, 1200, 14)
+def bar(m, x, y, w):
+    m.place("ParentLoadingBar", x, y, w, 14)
     for c in m["ParentLoadingBar"].children:
         if not c.name:
-            m.place(c, 40, 668, 4, 4)
-    m.progress("ProgressLoad", (40, 668, 1200, 14))
+            m.place(c, x, y, 4, 4)
+    m.progress("ProgressLoad", (x, y, w, 14))
 
 
 SCREENS = {"menus/challengemenu": choose, "menus/challengeloadscreen": versus}

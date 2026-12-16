@@ -52,6 +52,9 @@ def build(only=None):
                 layout = wnd.load(os.path.join(ORIGINAL, "window", *name.split("/")) + ".wnd")
                 make(layout)
                 write("window/%s.wnd" % name, wnd.dump(layout))
+            for name, change in getattr(mod, "FILES", {}).items():
+                with open(os.path.join(ORIGINAL, *name.split("/")), "rb") as f:
+                    write(name, change(f.read().decode("latin-1")))
             changes += getattr(mod, "TRANSITIONS", [])
     if changes:
         import transitions

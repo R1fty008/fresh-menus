@@ -11,7 +11,7 @@ def box(layout, yes):
     m.prefix = m["MessageBoxParent"].full_name.split(":")[0]
     m.panel(back, fill=s.SHADE, line=s.NONE)
     x, y = (s.GRID[0] - WIDE) // 2, (s.GRID[1] - HIGH) // 2
-    parent = m.panel("MessageBoxParent", (x, y, WIDE, HIGH), line=yes[1])
+    parent = m.panel("MessageBoxParent", (x, y, WIDE, HIGH), s.SOLID, yes[1])
     for w in parent.children:
         if w.type == "USER":        # old lines and the logo
             m.clear(w)

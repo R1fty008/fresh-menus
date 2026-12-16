@@ -35,7 +35,9 @@ def saveload(layout):
 
 
 def popup(layout):
-    saves(Screen(layout), POPUP, 160)
+    m = Screen(layout)
+    saves(m, POPUP, 160)
+    m.panel("SaveLoadMenu", fill=s.SOLID)
 
 
 def replay(layout):
@@ -57,6 +59,7 @@ def savereplay(layout):
     x, y, w, h = POPUP
     m.panel("PopupReplayMenu", fill=s.SHADE, line=s.NONE)
     m.window("PopupReplaySubMenu", POPUP, "StaticTextTitle")
+    m.panel("PopupReplaySubMenu", fill=s.SOLID)
     m.drop("Line")
     m.place("MenuButtonFrame", x + s.PAD, y + h - s.PAD - s.TALL, w - 2 * s.PAD, s.TALL)
     m.clear("MenuButtonFrame")
@@ -64,7 +67,7 @@ def savereplay(layout):
     m.entry("TextEntryReplayName", (x + s.PAD, y + 464, w - 2 * s.PAD, s.ROW + 2))
     foot(m, POPUP, ["ButtonBack", "ButtonSave"], 160)
     box = (x + (w - 440) // 2, y + 180, 440, 140)
-    m.panel("PopupReplaySaved", box, (17, 19, 13, 255), s.LINE)
+    m.panel("PopupReplaySaved", box, s.SOLID, s.LINE)
     m.text("StaticReplaySaved", box, "FreshTitle", centre=1)
 
 

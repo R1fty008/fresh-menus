@@ -42,8 +42,9 @@ def play(what, mod, size):
                 n += 1
                 game.time.sleep(every)
 
-        g.wait(12)
-        shot("start")
+        for n in (3, 5, 7, 9):
+            g.wait(n)
+            shot("start%d" % n)
         g.wait(35)
         for n in range(12):
             g.move(size[0] * .5 + n * 9, size[1] * .8)
@@ -87,7 +88,7 @@ def play(what, mod, size):
             away()
             shot("chosen")
             press("ChallengeMenu", "ButtonPlay", .3)
-            loading(50)
+            loading(16, .3)
         elif what == "campaign":
             press(MAIN, "ButtonUSA")
             press(MAIN, "ButtonEasy", .3)
